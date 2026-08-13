@@ -2,91 +2,191 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Statix · Reporte de Auditoría Fiscal</title>
 <style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; color: #1f2937; margin: 0; padding: 2rem; }
-  .container { max-width: 960px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-  h1 { color: #0f172a; }
-  .kpis { display: flex; gap: 1rem; margin: 1.5rem 0; }
-  .kpi-card { flex: 1; background: #f8fafc; border-left: 4px solid #0ea5e9; border-radius: 8px; padding: 1rem; }
-  .kpi-card span { display: block; font-size: 0.85rem; color: #64748b; }
-  .kpi-card strong { font-size: 1.4rem; color: #0f172a; }
-  table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #e2e8f0; }
-  th { background: #0f172a; color: #ffffff; }
-  .badge-green { color: #15803d; font-weight: 600; }
-  .badge-red { color: #b91c1c; font-weight: 600; }
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #334155;
+    --accent: #0ea5e9;
+    --danger: #f43f5e;
+    --success: #22c55e;
+    --warn: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; padding: 2rem; }
+
+  /* Header */
+  .header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .header h1 { font-size: 1.8rem; letter-spacing: -0.5px; }
+  .header .badge { background: var(--accent); color: #fff; font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; text-transform: uppercase; }
+  .header .meta { margin-left: auto; color: var(--muted); font-size: 0.85rem; text-align: right; }
+
+  /* KPIs */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 1.2rem; }
+  .kpi-card.danger { border-left-color: var(--danger); }
+  .kpi-card.success { border-left-color: var(--success); }
+  .kpi-card.warn { border-left-color: var(--warn); }
+  .kpi-card .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem; }
+  .kpi-card .value { font-size: 1.5rem; font-weight: 700; }
+  .kpi-card .sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* Sections */
+  h2 { font-size: 1.05rem; font-weight: 600; margin: 2rem 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.5rem; }
+  h2 .count { font-size: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; color: var(--muted); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin-bottom: 1.5rem; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  thead th { background: var(--surface); color: var(--muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  td { padding: 0.65rem 1rem; }
+  .money { font-variant-numeric: tabular-nums; text-align: right; font-weight: 500; }
+  .tag-danger { display: inline-block; background: rgba(244,63,94,0.15); color: var(--danger); border-radius: 4px; padding: 2px 8px; font-size: 0.78rem; }
+  .tag-success { display: inline-block; background: rgba(34,197,94,0.12); color: var(--success); border-radius: 4px; padding: 2px 8px; font-size: 0.78rem; }
+  .tag-warn { display: inline-block; background: rgba(245,158,11,0.15); color: var(--warn); border-radius: 4px; padding: 2px 8px; font-size: 0.78rem; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 2rem; color: var(--muted); font-style: italic; }
+
+  /* Footer */
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
 </style>
 </head>
 <body>
-  <div class="container">
-    <h1>📊 Statix — Reporte de Auditoría Fiscal</h1>
-
-    <div class="kpis">
-      <div class="kpi-card">
-        <span>Total de Ingresos</span>
-        <strong>${{ "%.2f"|format(kpis.ingresos) }}</strong>
-      </div>
-      <div class="kpi-card">
-        <span>Total de Gastos</span>
-        <strong>${{ "%.2f"|format(kpis.gastos) }}</strong>
-      </div>
-      <div class="kpi-card">
-        <span>IVA Neto</span>
-        <strong>${{ "%.2f"|format(kpis.iva_neto) }}</strong>
-      </div>
+  <div class="header">
+    <div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">STATIX</div>
+      <h1>📊 Reporte de Auditoría Fiscal</h1>
     </div>
+    <span class="badge">CFDI · MXN</span>
+    <div class="meta">
+      Generado el {{ generated_at }}<br>
+      <strong>{{ valid_invoices|length }}</strong> facturas válidas &nbsp;·&nbsp;
+      <strong>{{ invalid_invoices|length }}</strong> alertas
+    </div>
+  </div>
 
-    <h2 class="badge-green">🟢 Facturas Válidas ({{ valid_invoices|length }})</h2>
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card success">
+      <div class="label">💰 Ingresos Totales</div>
+      <div class="value">${{ "%.2f"|format(kpis.ingresos) }}</div>
+      <div class="sub">{{ kpis.facturas_ingreso }} facturas</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="label">💸 Gastos Totales</div>
+      <div class="value">${{ "%.2f"|format(kpis.gastos) }}</div>
+      <div class="sub">{{ kpis.facturas_egreso }} facturas</div>
+    </div>
+    <div class="kpi-card {{ 'danger' if kpis.iva_neto > 0 else 'success' }}">
+      <div class="label">📋 IVA Neto</div>
+      <div class="value">${{ "%.2f"|format(kpis.iva_neto) }}</div>
+      <div class="sub">{{ '⚠️ Por pagar' if kpis.iva_neto > 0 else '✅ Saldo a favor' }}</div>
+    </div>
+    <div class="kpi-card {{ 'success' if kpis.balance >= 0 else 'danger' }}">
+      <div class="label">📈 Balance</div>
+      <div class="value">${{ "%.2f"|format(kpis.balance) }}</div>
+      <div class="sub">{{ '↑ Superávit' if kpis.balance >= 0 else '↓ Déficit' }}</div>
+    </div>
+  </div>
+
+  <!-- Facturas válidas -->
+  <h2>🟢 Facturas Válidas <span class="count">{{ valid_invoices|length }}</span></h2>
+  {% if valid_invoices %}
+  <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>UUID</th><th>Fecha</th><th>RFC Emisor</th><th>RFC Receptor</th><th>Total</th></tr>
+        <tr>
+          <th>UUID</th><th>Fecha</th><th>RFC Emisor</th>
+          <th>RFC Receptor</th><th>Tipo</th>
+          <th style="text-align:right">Subtotal</th>
+          <th style="text-align:right">IVA</th>
+          <th style="text-align:right">Total</th>
+        </tr>
       </thead>
       <tbody>
         {% for inv in valid_invoices %}
         <tr>
-          <td>{{ inv.uuid }}</td>
+          <td style="font-size:0.78rem;color:var(--muted)">{{ inv.uuid }}</td>
           <td>{{ inv.fecha }}</td>
-          <td>{{ inv.rfc_emisor }}</td>
-          <td>{{ inv.rfc_receptor }}</td>
-          <td>${{ "%.2f"|format(inv.total) }}</td>
+          <td><code>{{ inv.rfc_emisor }}</code></td>
+          <td><code>{{ inv.rfc_receptor }}</code></td>
+          <td>
+            <span class="{{ 'tag-success' if inv.tipo_comprobante|lower == 'ingreso' else 'tag-danger' }}">
+              {{ inv.tipo_comprobante }}
+            </span>
+          </td>
+          <td class="money">${{ "%.2f"|format(inv.subtotal) }}</td>
+          <td class="money">${{ "%.2f"|format(inv.iva) }}</td>
+          <td class="money" style="font-weight:700">${{ "%.2f"|format(inv.total) }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
+  </div>
+  {% else %}
+  <p class="empty">No hay facturas válidas en el periodo seleccionado.</p>
+  {% endif %}
 
-    <h2 class="badge-red">🔴 Alertas de Integridad ({{ invalid_invoices|length }})</h2>
+  <!-- Alertas de integridad -->
+  <h2>🔴 Alertas de Integridad <span class="count">{{ invalid_invoices|length }}</span></h2>
+  {% if invalid_invoices %}
+  <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>UUID</th><th>Errores Detectados</th></tr>
+        <tr><th>UUID</th><th>Fecha</th><th>RFC Emisor</th><th>RFC Receptor</th><th>Total</th><th>Errores Detectados</th></tr>
       </thead>
       <tbody>
         {% for inv in invalid_invoices %}
         <tr>
-          <td>{{ inv.uuid }}</td>
-          <td>{{ inv._errores }}</td>
+          <td style="font-size:0.78rem;color:var(--muted)">{{ inv.uuid }}</td>
+          <td>{{ inv.fecha }}</td>
+          <td><code>{{ inv.rfc_emisor }}</code></td>
+          <td><code>{{ inv.rfc_receptor }}</code></td>
+          <td class="money">${{ "%.2f"|format(inv.total) }}</td>
+          <td><span class="tag-danger">{{ inv._errores }}</span></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
+  </div>
+  {% else %}
+  <p class="empty">No se detectaron alertas de integridad.</p>
+  {% endif %}
 
-    {% if anomalies %}
-    <h2>⚠️ Anomalías Detectadas ({{ anomalies|length }})</h2>
+  <!-- Anomalías -->
+  {% if anomalies %}
+  <h2>⚠️ Anomalías Detectadas <span class="count">{{ anomalies|length }}</span></h2>
+  <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>UUID</th><th>Tipo de Anomalía</th><th>Total</th></tr>
+        <tr><th>Tipo de Anomalía</th><th>UUID</th><th>Fecha</th><th>RFC Emisor</th><th>Total</th></tr>
       </thead>
       <tbody>
         {% for a in anomalies %}
         <tr>
-          <td>{{ a.uuid }}</td>
-          <td>{{ a.tipo_anomalia }}</td>
-          <td>${{ "%.2f"|format(a.total) }}</td>
+          <td><span class="tag-warn">{{ a.tipo_anomalia }}</span></td>
+          <td style="font-size:0.78rem;color:var(--muted)">{{ a.uuid }}</td>
+          <td>{{ a.fecha }}</td>
+          <td><code>{{ a.rfc_emisor }}</code></td>
+          <td class="money">${{ "%.2f"|format(a.total) }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-    {% endif %}
   </div>
+  {% endif %}
+
+  <footer>
+    <span>Statix · Motor de Auditoría Fiscal</span>
+    <span>{{ generated_at }}</span>
+  </footer>
 </body>
 </html>

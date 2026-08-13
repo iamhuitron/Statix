@@ -4,5 +4,11 @@ streamlit>=1.35.0
 # Motor de datos
 pandas>=2.2.2
 
+# Gráficas interactivas
+plotly>=5.22.0
+
 # Generación de reportes (HTML / Markdown)
 jinja2>=3.1.4
+
+# Exportación a Excel
+openpyxl>=3.1.2

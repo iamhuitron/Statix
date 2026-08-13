@@ -2,7 +2,7 @@
 
 **Motor Visual de Auditoría y Analítica Fiscal**
 
-Statix transforma archivos crudos de facturación (CSV y JSON) en tableros de control financieros y reportes de auditoría fiscal, usando un stack 100% Python.
+Statix transforma archivos crudos de facturación CFDI (CSV / JSON) en tableros de control interactivos y reportes ejecutivos exportables, con un stack 100% Python.
 
 ---
 
@@ -15,41 +15,46 @@ Statix transforma archivos crudos de facturación (CSV y JSON) en tableros de co
 - [Uso](#-uso)
 - [Formato de Datos Esperado](#-formato-de-datos-esperado)
 - [Hoja de Ruta](#-hoja-de-ruta)
-- [Contribuir](#-contribuir)
-- [Licencia](#-licencia)
+- [Pruebas](#-pruebas)
 
 ---
 
 ## 📌 Descripción
 
-Statix automatiza la detección de discrepancias impositivas, calcula la salud financiera de una entidad y ofrece una interfaz gráfica moderna sin necesidad de servidores empresariales ni entornos de ejecución complejos.
+Statix automatiza la detección de discrepancias impositivas, calcula KPIs financieros y ofrece una interfaz gráfica de auditoría sin necesidad de servidores ni licencias costosas.
 
 ## 🛠️ Stack Tecnológico
 
 | Componente | Tecnología | Propósito |
 |---|---|---|
-| Interfaz de Usuario | [Streamlit](https://streamlit.io/) | Aplicación web interactiva en Python puro |
-| Motor de Datos | [Pandas](https://pandas.pydata.org/) | Manipulación y estructuración de registros |
-| Precisión Financiera | `decimal` (stdlib) | Aritmética de punto fijo para evitar pérdida de centavos |
-| Motor de Reportes | [Jinja2](https://jinja.palletsprojects.com/) | Generación de plantillas HTML y Markdown |
+| Interfaz de Usuario | [Streamlit](https://streamlit.io/) | App web interactiva, dark theme |
+| Motor de Datos | [Pandas](https://pandas.pydata.org/) | Manipulación y filtrado de registros |
+| Gráficas | [Plotly](https://plotly.com/python/) | Visualizaciones interactivas |
+| Precisión Financiera | `decimal` (stdlib) | Aritmética exacta para auditoría fiscal |
+| Motor de Reportes | [Jinja2](https://jinja.palletsprojects.com/) | Exportación HTML y Markdown |
 
 ## 🗂️ Estructura del Proyecto
 
 ```
 statix/
-├── app.py                     # Punto de entrada de la app Streamlit
+├── app.py                          # Punto de entrada Streamlit (Fases 1–3)
 ├── requirements.txt
+├── pytest.ini
 ├── src/
-│   ├── reader.py               # Fase 1 — Carga e integridad de datos
-│   ├── analyzer.py             # Fase 2 — KPIs y detección de anomalías
-│   └── writer.py                # Fase 3 — Exportación de reportes
+│   ├── reader.py                    # Fase 1 — Carga, sanitización y validación RFC
+│   ├── analyzer.py                  # Fase 2 — KPIs, gráficas, anomalías, razón circulante
+│   └── writer.py                    # Fase 3 — Exportación HTML/Markdown
 ├── templates/
-│   ├── report_template.html     # Reporte "Classic Elegant"
+│   ├── report_template.html         # Reporte "Classic Elegant" (dark theme)
 │   └── report_template.md
-├── data/                       # Archivos cargados localmente (ignorado por git)
+├── data/
+│   └── sample_cfdi.csv              # 31 facturas de demostración (CFDI realistas)
 ├── tests/
+│   ├── test_reader.py               # 10 pruebas
+│   ├── test_analyzer.py             # 10 pruebas
+│   └── test_writer.py               # 4 pruebas
 └── .streamlit/
-    └── config.toml             # Tema visual de la app
+    └── config.toml                  # Tema visual
 ```
 
 ## ⚙️ Instalación
@@ -59,7 +64,7 @@ git clone https://github.com/<tu-usuario>/statix.git
 cd statix
 
 python -m venv venv
-source venv/bin/activate   # En Windows: venv\Scripts\activate
+source venv/bin/activate   # Windows: venv\Scripts\activate
 
 pip install -r requirements.txt
 ```
@@ -70,30 +75,48 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Abre el navegador en `http://localhost:8501`, arrastra tu archivo `.csv` o `.json` de facturación y explora el tablero de auditoría.
+Abre el navegador en `http://localhost:8501`.
+
+- Arrastra tu archivo `.csv` o `.json` de facturación CFDI, o
+- Pulsa **Cargar ejemplo** para explorar el tablero con datos de demostración.
 
 ## 📋 Formato de Datos Esperado
 
-El sistema espera las siguientes columnas mínimas en el archivo de entrada (CFDI):
+Columnas mínimas requeridas:
 
-`uuid`, `fecha`, `rfc_emisor`, `rfc_receptor`, `subtotal`, `iva`, `retenciones`, `total`, `tipo_comprobante`
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `uuid` | str | Folio Fiscal del CFDI (UUID) |
+| `fecha` | date | Fecha de emisión (`YYYY-MM-DD`) |
+| `rfc_emisor` | str | RFC del emisor (12–13 chars, regex SAT) |
+| `rfc_receptor` | str | RFC del receptor |
+| `subtotal` | float | Monto base antes de impuestos |
+| `iva` | float | IVA trasladado |
+| `retenciones` | float | Retenciones aplicadas |
+| `total` | float | `Subtotal + IVA - Retenciones` |
+| `tipo_comprobante` | str | `Ingreso` o `Egreso` |
 
-La validación se basa en la ecuación fiscal:
+### Validaciones automáticas
 
-```
-Total = Subtotal + IVA - Retenciones
-```
+- **Ecuación fiscal:** `Total = Subtotal + IVA - Retenciones`
+- **RFC:** estructura legal según patrón del SAT (persona física y moral)
+- **UUID:** presencia obligatoria del Folio Fiscal
+- **Anomalías:** UUID duplicados y picos de gasto por z-score (σ > 2.5)
 
 ## 🗺️ Hoja de Ruta
 
-- [ ] **Fase 1 — MVP Visual:** Carga inteligente y filtro de sanitización de datos.
-- [ ] **Fase 2 — Tablero de Auditoría:** KPIs, filtros laterales y detección de anomalías.
-- [ ] **Fase 3 — Exportación Ejecutiva:** Reportes descargables en HTML y Markdown.
+- [x] **Fase 1 — MVP Visual:** Carga de archivos, sanitización y filtro de integridad.
+- [x] **Fase 2 — Tablero de Auditoría:** KPIs, gráfica mensual, top clientes, razón circulante, detección de anomalías.
+- [x] **Fase 3 — Exportación Ejecutiva:** Reportes HTML (Classic Elegant) y Markdown descargables.
 
-## 🤝 Contribuir
+## 🧪 Pruebas
 
-Las contribuciones son bienvenidas. Abre un *issue* para discutir cambios mayores antes de enviar un *pull request*.
+```bash
+pytest
+```
+
+La suite cubre Reader, Analyzer y Writer con 24+ pruebas unitarias.
 
 ## 📄 Licencia
 
-Este proyecto está bajo la licencia MIT. Consulta el archivo [LICENSE](./LICENSE) para más detalles.
+MIT License — Consulta el archivo [LICENSE](./LICENSE).
