@@ -1,15 +1,32 @@
-# 📊 Statix
+# 📊 Statix — Visual Fiscal Audit & Anomaly Detection Engine
 
-[![Python](https://img.shields.io/badge/Python-3.12-blue.svg?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.42-FF4B4B.svg?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-42%20passing-success.svg?style=flat-square&logo=pytest&logoColor=white)](https://pytest.org)
-[![License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](./LICENSE)
-[![Author](https://img.shields.io/badge/Author-Ian%20Miguel%20Huitron-007acc.svg?style=flat-square)](https://github.com/iamhuitron)
-[![Studio](https://img.shields.io/badge/Studio-XAOL%20Software%20Studio-blueviolet.svg?style=flat-square)](https://github.com/Xaol-Studio)
+<p align="left">
+  <strong>Interactive CFDI Tax Reconciliation, Z-Score Outlier Detection & Multi-Sheet Excel Ledger Suite</strong><br>
+  Engineered by <a href="https://github.com/iamhuitron"><strong>Ian Miguel Delgado Huitrón</strong></a> (<code>@iamhuitron</code>) · Co-Founder at <a href="https://github.com/Xaol-Studio"><strong>@Xaol-Studio</strong></a>
+</p>
 
-**Motor Visual de Auditoría y Analítica Fiscal**
+<p align="left">
+  <a href="https://github.com/iamhuitron"><img src="https://img.shields.io/badge/AUTHOR-@iamhuitron-1D1A16?style=for-the-badge&logo=github&logoColor=D4B87A&labelColor=141210" alt="Author" /></a>
+  <a href="https://github.com/Xaol-Studio"><img src="https://img.shields.io/badge/STUDIO-@Xaol--Studio-B89758?style=for-the-badge&logo=github&logoColor=FAF8F5&labelColor=141210" alt="Studio" /></a>
+</p>
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Python-3.12-1D1A16?style=flat-square&logo=python&logoColor=D4B87A&labelColor=141210" alt="Python" />
+  <img src="https://img.shields.io/badge/Streamlit-1.42-1D1A16?style=flat-square&logo=streamlit&logoColor=D4B87A&labelColor=141210" alt="Streamlit" />
+  <img src="https://img.shields.io/badge/Math-Exact_Decimal_&_Z--Score-611624?style=flat-square&labelColor=141210&logoColor=FAF8F5" alt="Math" />
+  <img src="https://img.shields.io/badge/Tests-42_Passing-1B3B2B?style=flat-square&logo=pytest&logoColor=D4B87A&labelColor=141210" alt="Tests" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-1D1A16?style=flat-square&labelColor=141210&logoColor=D4B87A" alt="License" /></a>
+</p>
 
 Statix transforma archivos crudos de facturación CFDI (CSV / JSON) en tableros de control interactivos y reportes ejecutivos exportables, con un stack 100% Python.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#141210', 'primaryTextColor': '#FAF8F5', 'primaryBorderColor': '#B89758', 'lineColor': '#B89758', 'secondaryColor': '#1D1A16', 'tertiaryColor': '#0D0C0A', 'mainBkg': '#141210', 'nodeBorder': '#B89758', 'clusterBkg': '#0D0C0A', 'clusterBorder': '#262420', 'titleColor': '#D4B87A', 'edgeLabelBackground': '#141210', 'fontFamily': 'JetBrains Mono, Plus Jakarta Sans, sans-serif' }}}%%
+flowchart LR
+    A["CFDI CSV / JSON Input"] --> B["Phase 1: Reader<br/>RFC Regex & Decimal Sanitization"]
+    B --> C["Phase 2: Analyzer<br/>Tax Math · Z-Score (σ > 2.5) · KPIs"]
+    C --> D["Phase 3: Exporter & Writer<br/>Multi-Tab .xlsx · Editorial HTML/MD"]
+```
 
 ---
 
