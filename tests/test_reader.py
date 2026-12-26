@@ -83,3 +83,9 @@ def test_load_invoices_csv():
     df = load_invoices(f)
     assert "uuid" in df.columns
     assert len(df) == 1
+
+
+def test_nan_values_flagged_as_invalid_numeric_not_mismatch():
+    valid, invalid = validate_invoices(_df({"subtotal": float("nan")}))
+    assert valid.empty
+    assert "Valores numéricos inválidos o nulos" in invalid.iloc[0]["_errores"]
