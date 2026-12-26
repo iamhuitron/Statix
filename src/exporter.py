@@ -83,11 +83,17 @@ def _write_header_row(ws, headers: list[str], row: int = 1) -> None:
         cell.border = _border()
 
 
+def _sanitize_cell(val):
+    if isinstance(val, str) and val and val[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{val}"
+    return val
+
+
 def _write_data_row(ws, row_data: list, row_idx: int, currency_cols: set[int]) -> None:
     is_odd = row_idx % 2 == 0
     bg = _C_ROW_ODD if is_odd else _C_ROW_EVEN
     for col_idx, val in enumerate(row_data, start=1):
-        cell = ws.cell(row=row_idx, column=col_idx, value=val)
+        cell = ws.cell(row=row_idx, column=col_idx, value=_sanitize_cell(val))
         cell.fill = _fill(bg)
         cell.font = _font()
         cell.border = _border()
@@ -129,7 +135,7 @@ def _write_resumen(ws, kpis: dict) -> None:
     # Título
     ws.merge_cells("A1:C1")
     title_cell = ws["A1"]
-    title_cell.value = "📊 Statix — Reporte de Auditoría Fiscal"
+    title_cell.value = "Statix — Reporte de Auditoría Fiscal"
     title_cell.font = Font(name="Calibri", bold=True, size=16, color=_C_ACCENT)
     title_cell.alignment = _center()
     title_cell.fill = _fill(_C_HEADER_BG)
@@ -149,11 +155,11 @@ def _write_resumen(ws, kpis: dict) -> None:
     _write_header_row(ws, kpi_headers, row=4)
 
     kpi_rows = [
-        ("💰 Ingresos Totales",   kpis["ingresos"],       f"{kpis['facturas_ingreso']} facturas"),
-        ("💸 Gastos Totales",     kpis["gastos"],         f"{kpis['facturas_egreso']} facturas"),
-        ("📋 IVA Neto",           kpis["iva_neto"],       "Por pagar" if kpis["iva_neto"] > 0 else "Saldo a favor"),
-        ("📈 Balance",            kpis["balance"],        "Superávit" if kpis["balance"] >= 0 else "Déficit"),
-        ("📄 Total Facturas",     kpis["total_facturas"], "válidas en el periodo"),
+        ("Ingresos Totales",   kpis["ingresos"],       f"{kpis['facturas_ingreso']} facturas"),
+        ("Gastos Totales",     kpis["gastos"],         f"{kpis['facturas_egreso']} facturas"),
+        ("IVA Neto",           kpis["iva_neto"],       "Por pagar" if kpis["iva_neto"] > 0 else "Saldo a favor"),
+        ("Balance",            kpis["balance"],        "Superávit" if kpis["balance"] >= 0 else "Déficit"),
+        ("Total Facturas",     kpis["total_facturas"], "válidas en el periodo"),
     ]
 
     for row_offset, (label, value, note) in enumerate(kpi_rows, start=5):
