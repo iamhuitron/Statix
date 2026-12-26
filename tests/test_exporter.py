@@ -66,3 +66,14 @@ def test_excel_facturas_tiene_filas_de_datos(sample_valid_df, sample_invalid_df,
     ws = wb["Facturas Válidas"]
     # Fila 1 = encabezados, resto = datos
     assert ws.max_row >= len(sample_valid_df) + 1
+
+
+def test_excel_sanitizes_formula_injection_cells(sample_valid_df, sample_kpis):
+    evil = sample_valid_df.copy()
+    evil.loc[0, "rfc_emisor"] = "=cmd|'/C calc'!A0"
+    result = export_excel(sample_kpis, evil, pd.DataFrame(), pd.DataFrame())
+    wb = load_workbook(io.BytesIO(result))
+    ws = wb["Facturas Válidas"]
+    headers = [ws.cell(row=1, column=c).value for c in range(1, ws.max_column + 1)]
+    col_idx = headers.index("rfc_emisor") + 1
+    assert ws.cell(row=2, column=col_idx).value == "'=cmd|'/C calc'!A0"

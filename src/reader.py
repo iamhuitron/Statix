@@ -55,24 +55,20 @@ def load_invoices(uploaded_file) -> pd.DataFrame:
     # Normalizar nombres de columnas
     df.columns = [c.strip().lower().replace(" ", "_") for c in df.columns]
 
-    # Normalizar campos numéricos (comas → punto, quitar $ y espacios)
+    # Normalizar campos numéricos (quitar $, separadores de miles y espacios)
     for col in ("subtotal", "iva", "retenciones", "total"):
         if col in df.columns:
-            df[col] = (
-                df[col]
-                .astype(str)
-                .str.replace(r"[\$,\s]", "", regex=True)
-                .str.replace(",", ".")
-            )
+            df[col] = df[col].astype(str).str.replace(r"[\$,\s]", "", regex=True)
             df[col] = pd.to_numeric(df[col], errors="coerce")
 
     return df
 
 
 def _to_decimal(value) -> Decimal | None:
-    """Convierte un valor a Decimal de forma segura."""
+    """Convierte un valor a Decimal finito de forma segura."""
     try:
-        return Decimal(str(value))
+        dec = Decimal(str(value))
+        return dec if dec.is_finite() else None
     except (InvalidOperation, TypeError, ValueError):
         return None
 
